@@ -36,7 +36,7 @@ export default function AboutScreen() {
               name: 'Muhammad Asil Shahzad',
               role: 'Co-Founder & CTO · Edge & Security Architecture',
               init: 'AS',
-              detail: 'Leads five-layer architecture, edge gateway engineering, IoT security, and pilot evaluation protocol. MSc Cyber Security & Forensics, University of Westminster.',
+              detail: 'Leads 4-stage IRE architecture, edge gateway engineering, IoT security, and pilot evaluation protocol. MSc Cyber Security & Forensics, University of Westminster.',
             },
           ].map(f => (
             <div key={f.name} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20 }}>

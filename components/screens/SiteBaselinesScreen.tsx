@@ -42,7 +42,7 @@ export default function SiteBaselinesScreen() {
       label: 'Clock Reconciliation (Stage B)',
       value: `${reconciledCount} / ${siteData.clockProfiles.length} devices`,
       status: reconciledCount === siteData.clockProfiles.length ? 'Reconciled' : 'Learning',
-      detail: 'Cross-modal anchor events estimate offset α & drift β per device',
+      detail: 'Cross-modal anchor events estimate drift α & offset β per device',
     },
     {
       label: 'Avg Daily Events',
@@ -66,7 +66,7 @@ export default function SiteBaselinesScreen() {
       label: 'Edge Gateway Hardware & Retention',
       value: `${site.edgeHardware || 'NVIDIA Jetson Orin Nano'} (${plan.maxRetentionDays}d)`,
       status: 'On-Site',
-      detail: `${plan.hasStatisticalBaselines ? 'Statistical Baselines + Full Suspicion Chain' : 'Core 7-Day Operational Baseline'} · ${plan.maxRetentionDays}-day retention`,
+      detail: `${plan.hasStatisticalBaselines ? 'Statistical Baselines + Full Suspicion Chain' : 'Core Operational Baseline'} · ${plan.maxRetentionDays}-day retention`,
     },
   ];
 
@@ -91,7 +91,7 @@ export default function SiteBaselinesScreen() {
               onClick={() => dispatch({ type: 'FAST_FORWARD_BASELINE', siteId: site.id })}
               style={{ background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.4)', color: '#c4b5fd', borderRadius: 8, padding: '9px 16px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
             >
-              ⏩ Converge 7-Day Baseline (Demo)
+              ⏩ Converge Baseline (Demo)
             </button>
           )}
         </div>

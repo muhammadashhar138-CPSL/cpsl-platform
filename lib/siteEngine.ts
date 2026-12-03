@@ -350,7 +350,7 @@ export function createInitialSiteData(site: Site): SiteMonitoringData {
 export function buildSiteScenarios(site: Site, data?: SiteMonitoringData): Incident[] {
   const subnet = getSiteSubnet(site);
   const r = createRng(site.id + ':' + Date.now().toString().slice(-4));
-  const ts = Date.now().toString().slice(-5);
+  const ts = `${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
   const cams = data?.cameras || buildSiteCameras(site);
   const camPrimary = cams[1]?.id || cams[0]?.id || 'CAM-02';
   const camGap = cams[2]?.id || 'CAM-05';
@@ -567,7 +567,7 @@ export function buildSiteScenarios(site: Site, data?: SiteMonitoringData): Incid
   }
 
   const s2: Incident = {
-    id: 'SC-' + (parseInt(ts, 10) + 1),
+    id: 'SC-' + ts + 'B',
     severity: 'high',
     title: site.type === 'workshop'
       ? 'Unaccompanied Entry + Unlogged Diagnostic Bay Use'

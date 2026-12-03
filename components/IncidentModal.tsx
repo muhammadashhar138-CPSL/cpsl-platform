@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
-import { generateReport } from '@/lib/report';
 import AlertManagerModal from './AlertManagerModal';
+import PackLimitModal from './PackLimitModal';
+import { useEvidencePackExport } from '@/lib/useEvidencePackExport';
 
 const domColors: Record<string, string> = { cctv: '#1a7fe8', access: '#22c55e', machine: '#f59e0b', network: '#ef4444' };
 
@@ -11,6 +12,7 @@ export default function IncidentModal() {
   const { state, dispatch } = useStore();
   const s = state.modalIncident;
   const [alertOpen, setAlertOpen] = useState(false);
+  const { packLimitReached, packLimitModalOpen, setPackLimitModalOpen, exportPack } = useEvidencePackExport();
   if (!s) return null;
 
   const targetSiteId = s.siteId || state.activeSite?.id || '';
@@ -106,8 +108,8 @@ export default function IncidentModal() {
         </div>
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => generateReport(s)} style={{ flex: 1, background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 16px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>
-            📥 Export Evidence Pack
+          <button onClick={() => exportPack(s)} style={{ flex: 1, background: packLimitReached ? 'var(--surface2)' : 'var(--accent)', color: packLimitReached ? 'var(--muted)' : '#fff', border: 'none', borderRadius: 8, padding: '10px 16px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>
+            {packLimitReached ? '🔒 Pack Limit' : '📥 Export Evidence Pack'}
           </button>
           <button onClick={() => setAlertOpen(true)} style={{ flex: 1, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)', color: 'var(--warn)', borderRadius: 8, padding: '10px 16px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>
             📧 Alert Manager
@@ -142,6 +144,7 @@ export default function IncidentModal() {
         </div>
       </div>
       {alertOpen && <AlertManagerModal incident={s} onClose={() => setAlertOpen(false)} />}
+      <PackLimitModal open={packLimitModalOpen} onClose={() => setPackLimitModalOpen(false)} />
     </div>
   );
 }

@@ -2,21 +2,21 @@
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/a3f695eb-3cb2-4817-b62c-a633bdb3d84b/deploy-status)](https://app.netlify.com/projects/cyberphysicalsecuritylayer/deploys)
 
-**Next.js prototype for cyber-physical incident intelligence platform targeting UK SMEs.**
+**Next.js TRL 4 interactive prototype for evidence-grade cyber-physical incident reconstruction targeting UK SMEs.**
 
-Incident Reconstruction Engine (IRE) with cross-domain threat correlation, real-time monitoring, and automated security response recommendations.
+Built around the 4-stage **Incident Reconstruction Engine (IRE)** with capture-time integrity sealing, cross-modal clock reconciliation, an Observed `[O]` / Inferred `[I]` Evidence Graph & Gap Ledger, and constrained plain-English narratives.
 
 ## 🚀 Features
 
-- ✅ **Real-time monitoring** across 4 domains (CCTV, Access Control, Machine, Network)
-- ✅ **Incident Reconstruction Engine (IRE)** — AI-powered threat correlation
-- ✅ **Suspicion chains** — Multi-domain anomaly detection
-- ✅ **Plain-English narratives** — IRE analysis in readable format
-- ✅ **Recommended responses** — Actionable security recommendations
-- ✅ **Authentication** — NextAuth.js with demo account
-- ✅ **Settings management** — 6-tab configuration system
-- ✅ **Persistent state** — localStorage + React Context
-- ✅ **Multi-site support** — Monitor multiple facilities
+- ✅ **4-Stage IRE Pipeline (TRL 4):**
+  - **Stage A:** Ingest & Integrity Seal (SHA-256 + hourly Merkle root, edge-only video & raw logs)
+  - **Stage B:** Cross-Modal Clock Reconciliation (`true time = (1 + α) × device time + β`)
+  - **Stage C:** Evidence Graph & Gap Ledger (separates Observed `[O]` facts from Inferred `[I]` links)
+  - **Stage D:** Constrained Narrative Compiler & Suspicion Chain with evidence IDs
+- ✅ **Isolated Per-Site Workspaces** — Separate cameras, telemetry feeds, clock profiles, and incident queues
+- ✅ **3 Commercial Plans** — Core (`£199/mo`), Pro (`£449/mo`), and Multi-site (`£1,200/4 sites/mo`) enforced live across the UI
+- ✅ **Sealed Evidence Packs & Insurer Risk Reports** — Printable/PDF-ready chain-of-custody reports
+- ✅ **Persistent Demo State** — Client-side `localStorage` + React Context (`output: 'export'` static build for Netlify)
 
 ## 🔗 Links
 
@@ -35,56 +35,33 @@ npm run dev
 
 # Open browser
 # http://localhost:3000
-
-# Demo login
-# Email: test@cpsl.co.uk
-# Password: demo123456
 ```
 
-## 📋 Test Flow
+### Demo Credentials
+- **Email:** `test@cpsl.co.uk`
+- **Password:** `demo123456`
+- Or click **🎭 Demo Login**
 
-1. Click **"🎭 Demo Login"**
-2. Click **"Start Monitoring"**
-3. Wait **10 seconds** → First incident appears
-4. Wait **30 seconds** → Second incident appears
-5. Wait **50 seconds** → Third incident appears
+## 📋 Demo Flow
 
-Each incident shows:
-- Threat score & confidence
-- Suspicion chain with domain events
-- IRE narrative analysis
-- Recommended response actions
+1. Click **🎭 Demo Login** (opens Multi-Site Overview on the default Multi-site plan).
+2. Select a site (e.g. **Western Deals Ltd — Birmingham Warehouse**) or create a new Day-0 site via **+ Add New Site**.
+3. Click **▶ Start Monitoring** to stream metadata-only events (auto-triggers a tailored Suspicion Chain after **18 seconds**), or click **⚡ Simulate Incident** to trigger one immediately (alternates between Physical → Cyber Intrusion and Tailgating scenarios).
+4. Review the `[O]` / `[I]` Suspicion Chain, rate the narrative (`Useful` / `Noise` / `Unsure`), complete response actions on **Incident Detail**, and export a **Sealed Evidence Pack** or **Insurer Risk Report**.
 
 ## 🏗️ Architecture
 
-- **Frontend:** Next.js 16, React 19, TypeScript
-- **State Management:** React Context + Redux pattern
-- **Auth:** NextAuth.js with credentials provider
-- **Styling:** CSS-in-JS (inline styles)
-- **Deployment:** Netlify (auto-deploy on GitHub push)
+- **Frontend:** Next.js 16 (`output: 'export'`), React 19, TypeScript
+- **State Management:** React Context + `useReducer` persisted to `localStorage` (`cpsl_v2`)
+- **Deployment:** Netlify static export (`out/`)
 
 ## 📦 Build
 
 ```bash
+npm run lint
 npm run build
-npm run start
-```
-
-## 📝 Novel Features
-
-- **Novel Point A:** Cyber-Physical Domain Correlation
-- **Novel Point B:** Suspicion Chain Detection
-- **Novel Point C:** Incident Reconstruction Engine (IRE)
-- **Novel Point D:** Plain-English Narrative Generation
-- **Novel Point E:** Automated Response Recommendations
-
-## 🔐 Test Account
-
-```
-Email: test@cpsl.co.uk
-Password: demo123456
 ```
 
 ## 📄 License
 
-© 2026 muhammadashhar138-CPSL. All rights reserved.
+© 2026 Cyber-Physical Security Layer Ltd. All rights reserved.

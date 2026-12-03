@@ -6,11 +6,11 @@ import { useMonitoring } from '@/lib/useMonitoring';
 import AppLayout from '../AppLayout';
 import CameraGrid from '../CameraGrid';
 import AlertManagerModal from '../AlertManagerModal';
-import ConfirmModal from '../ConfirmModal';
+import PackLimitModal from '../PackLimitModal';
 import { Domain, Incident } from '@/lib/types';
 import { createInitialSiteData } from '@/lib/siteEngine';
-import { generateReport, generateInsurerReport } from '@/lib/report';
-import { getPlanConfig } from '@/lib/plans';
+import { generateInsurerReport } from '@/lib/report';
+import { useEvidencePackExport } from '@/lib/useEvidencePackExport';
 
 const domColors: Record<Domain, string> = {
   cctv: '#1a7fe8',
@@ -23,25 +23,13 @@ export default function DashboardScreen() {
   const { state, dispatch, triggerSiteScenario } = useStore();
   const { monitoring, startMonitoring: globalStartMonitoring, stopMonitoring: globalStopMonitoring } = useMonitoring();
   const site = state.activeSite;
-  const plan = getPlanConfig(state.settings.subscriptionLevel);
+  const { plan, packLimitReached, packLimitModalOpen, setPackLimitModalOpen, exportPack } = useEvidencePackExport();
 
   const [alertManagerOpen, setAlertManagerOpen] = useState(false);
   const [alertManagerIncident, setAlertManagerIncident] = useState<Incident | null>(null);
-  const [packLimitModalOpen, setPackLimitModalOpen] = useState(false);
 
   const siteData = site ? state.siteDataById[site.id] || createInitialSiteData(site) : null;
   const isSiteMonitoring = Boolean(site && monitoring.isActive && monitoring.activeSiteId === site.id);
-  const packLimitReached =
-    plan.evidencePackLimit !== null && state.evidencePacksExported >= plan.evidencePackLimit;
-
-  const handleExportPack = (inc: Incident) => {
-    if (packLimitReached) {
-      setPackLimitModalOpen(true);
-      return;
-    }
-    dispatch({ type: 'RECORD_EVIDENCE_PACK' });
-    generateReport(inc);
-  };
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600);
@@ -179,7 +167,7 @@ export default function DashboardScreen() {
                 </button>
               )}
               <button
-                onClick={() => triggerSiteScenario(site.id, 0)}
+                onClick={() => triggerSiteScenario(site.id, incidentQueue.length % 2)}
                 title="Run a representative cross-domain incident tailored to this site's type and sources"
                 style={{ background: 'rgba(26,127,232,0.15)', border: '1px solid rgba(26,127,232,0.4)', color: 'var(--accent)', borderRadius: 8, padding: '6px 12px', fontWeight: 600, fontSize: 11, cursor: 'pointer' }}
               >
@@ -210,7 +198,7 @@ export default function DashboardScreen() {
                     <button onClick={toggleMonitoring} style={{ background: 'var(--ok)', color: '#000', border: 'none', borderRadius: 8, padding: '10px 22px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
                       ▶ Start Monitoring
                     </button>
-                    <button onClick={() => triggerSiteScenario(site.id, 0)} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', borderRadius: 8, padding: '10px 18px', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+                    <button onClick={() => triggerSiteScenario(site.id, incidentQueue.length % 2)} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', borderRadius: 8, padding: '10px 18px', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
                       ⚡ Simulate Tailored Incident
                     </button>
                   </div>
@@ -271,7 +259,7 @@ export default function DashboardScreen() {
                         {incidentQueue[0] && (
                           <>
                             <button onClick={() => openModal(incidentQueue[0])} style={alertBtn('var(--danger)', '#fff')}>Investigate →</button>
-                            <button onClick={() => handleExportPack(incidentQueue[0])} style={alertBtn('transparent', 'var(--danger)', 'var(--danger)')}>📥 Evidence Pack</button>
+                            <button onClick={() => exportPack(incidentQueue[0])} style={alertBtn('transparent', 'var(--danger)', 'var(--danger)')}>📥 Evidence Pack</button>
                             <button onClick={() => openAlertManager(incidentQueue[0])} style={alertBtn('transparent', 'var(--warn)', 'var(--warn)')}>📧 Alert Manager</button>
                           </>
                         )}
@@ -417,7 +405,7 @@ export default function DashboardScreen() {
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
                           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                             <NarBtn primary onClick={() => openModal(activeScenario)}>🔍 Full Reconstruction</NarBtn>
-                            <NarBtn onClick={() => handleExportPack(activeScenario)}>
+                            <NarBtn onClick={() => exportPack(activeScenario)}>
                               📥 {packLimitReached ? `Pack Limit (${plan.evidencePackLimit}/yr)` : 'Export Evidence Pack'}
                             </NarBtn>
                             {plan.hasInsurerReport && (
@@ -522,7 +510,7 @@ export default function DashboardScreen() {
                             </div>
                             <div style={{ display: 'flex', gap: 6 }}>
                               <button onClick={() => openModal(inc)} style={smallBtn}>Investigate</button>
-                              <button onClick={() => handleExportPack(inc)} style={smallBtn} title="Export Evidence Pack">📥</button>
+                              <button onClick={() => exportPack(inc)} style={smallBtn} title="Export Evidence Pack">📥</button>
                               <button onClick={() => openAlertManager(inc)} style={{ ...smallBtn, color: 'var(--warn)' }}>📧</button>
                             </div>
                           </div>
@@ -597,17 +585,7 @@ export default function DashboardScreen() {
           </div>
         </div>
       </AppLayout>
-      <ConfirmModal
-        open={packLimitModalOpen}
-        title="Annual Evidence Pack Limit Reached"
-        message={`Your ${plan.name} plan (${plan.priceLabel}) includes ${plan.evidencePackLimit} sealed evidence packs per year (${state.evidencePacksExported}/${plan.evidencePackLimit} used).`}
-        detail="Upgrade to Pro (£449/mo) or Multi-site (£1,200/4 sites) in Settings for unlimited Evidence Packs and Insurer Risk & Claims Reports."
-        confirmLabel="Upgrade Plan →"
-        cancelLabel="Close"
-        variant="primary"
-        onConfirm={() => dispatch({ type: 'SET_SCREEN', screen: 'settings' })}
-        onClose={() => setPackLimitModalOpen(false)}
-      />
+      <PackLimitModal open={packLimitModalOpen} onClose={() => setPackLimitModalOpen(false)} />
     </>
   );
 }
