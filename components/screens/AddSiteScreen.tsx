@@ -68,6 +68,7 @@ export default function AddSiteScreen() {
   const [cctvSystem, setCctvSystem] = useState('Hikvision');
   const [accessSystem, setAccessSystem] = useState('Paxton Net2');
   const [edgeHardware, setEdgeHardware] = useState('NVIDIA Jetson Orin Nano Super');
+  const [formError, setFormError] = useState('');
   const [sources, setSources] = useState<Record<Domain, boolean>>({
     cctv: true,
     access: true,
@@ -80,14 +81,15 @@ export default function AddSiteScreen() {
 
   const next = () => {
     if (step === 1) {
-      if (!name.trim()) { alert('Please enter a site name.'); return; }
-      if (!type) { alert('Please select a site type.'); return; }
-      if (!city.trim()) { alert('Please enter a city/location.'); return; }
+      if (!name.trim()) { setFormError('Please enter a site name.'); return; }
+      if (!type) { setFormError('Please select a site type.'); return; }
+      if (!city.trim()) { setFormError('Please enter a city or location.'); return; }
     }
     if (step === 2 && !Object.values(sources).some(Boolean)) {
-      alert('Select at least one data source.');
+      setFormError('Select at least one data source.');
       return;
     }
+    setFormError('');
     setStep(s => s + 1);
   };
 
@@ -191,11 +193,11 @@ export default function AddSiteScreen() {
                 <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Site Details</div>
                 <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 20 }}>Each site receives its own isolated telemetry store, cameras, and clock profile.</div>
                 <Field label="Site Name *">
-                  <input value={name} onChange={e => setName(e.target.value)} style={inputStyle} placeholder="e.g. Midlands Auto Service — Coventry" />
+                  <input value={name} onChange={e => { setName(e.target.value); setFormError(''); }} style={inputStyle} placeholder="e.g. Midlands Auto Service — Coventry" />
                 </Field>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                   <Field label="Site Type *">
-                    <select value={type} onChange={e => setType(e.target.value as SiteType)} style={{ ...inputStyle, cursor: 'pointer' }}>
+                    <select value={type} onChange={e => { setType(e.target.value as SiteType); setFormError(''); }} style={{ ...inputStyle, cursor: 'pointer' }}>
                       <option value="">Select type...</option>
                       <option value="warehouse">Warehouse</option>
                       <option value="workshop">Vehicle Workshop</option>
@@ -204,7 +206,7 @@ export default function AddSiteScreen() {
                     </select>
                   </Field>
                   <Field label="City / Location *">
-                    <input value={city} onChange={e => setCity(e.target.value)} style={inputStyle} placeholder="e.g. Coventry" />
+                    <input value={city} onChange={e => { setCity(e.target.value); setFormError(''); }} style={inputStyle} placeholder="e.g. Coventry" />
                   </Field>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
@@ -228,7 +230,12 @@ export default function AddSiteScreen() {
                     <input value={contactEmail} onChange={e => setContactEmail(e.target.value)} style={inputStyle} placeholder="manager@company.co.uk" />
                   </Field>
                 </div>
-                <WizFooter onBack={() => nav(plan.hasMultiSite ? 'multiSite' : 'dashboard')} backLabel="Cancel" onNext={next} nextLabel="Next: Data Sources →" />
+                {formError && (
+                  <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', color: '#fca5a5', borderRadius: 8, padding: '10px 12px', fontSize: 12, marginTop: 6 }}>
+                    {formError}
+                  </div>
+                )}
+                <WizFooter onBack={() => { setFormError(''); nav(plan.hasMultiSite ? 'multiSite' : 'dashboard'); }} backLabel="Cancel" onNext={next} nextLabel="Next: Data Sources →" />
               </>
             )}
 
@@ -242,7 +249,10 @@ export default function AddSiteScreen() {
                   {sourceItems.map(({ key, icon, label, sub }) => (
                     <div
                       key={key}
-                      onClick={() => setSources(p => ({ ...p, [key]: !p[key] }))}
+                      onClick={() => {
+                        setSources(p => ({ ...p, [key]: !p[key] }));
+                        setFormError('');
+                      }}
                       style={{
                         background: sources[key] ? 'rgba(26,127,232,0.07)' : 'var(--surface2)',
                         border: `2px solid ${sources[key] ? 'var(--accent)' : 'var(--border)'}`,
@@ -294,7 +304,12 @@ export default function AddSiteScreen() {
                     <option>Existing On-Site Server</option>
                   </select>
                 </Field>
-                <WizFooter onBack={() => setStep(1)} onNext={next} nextLabel="Next: Confirm →" />
+                {formError && (
+                  <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', color: '#fca5a5', borderRadius: 8, padding: '10px 12px', fontSize: 12, marginTop: 6 }}>
+                    {formError}
+                  </div>
+                )}
+                <WizFooter onBack={() => { setFormError(''); setStep(1); }} onNext={next} nextLabel="Next: Confirm →" />
               </>
             )}
 

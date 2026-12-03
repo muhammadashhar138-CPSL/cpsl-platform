@@ -52,16 +52,20 @@ export default function AlertManagerModal({ incident, onClose }: Props) {
   );
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState('');
 
-  const toggle = (i: number) =>
+  const toggle = (i: number) => {
+    setFormError('');
     setContacts(prev => prev.map((c, idx) => (idx === i ? { ...c, selected: !c.selected } : c)));
+  };
 
   const send = () => {
     const selected = contacts.filter(c => c.selected);
     if (selected.length === 0) {
-      alert('Select at least one recipient.');
+      setFormError('Select at least one recipient before sending.');
       return;
     }
+    setFormError('');
     setSending(true);
     setTimeout(() => {
       setSending(false);
@@ -210,6 +214,12 @@ export default function AlertManagerModal({ incident, onClose }: Props) {
               <label style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: 0.8, display: 'block', marginBottom: 8 }}>Message</label>
               <textarea value={message} onChange={e => setMessage(e.target.value)} rows={5} style={{ ...inp, resize: 'vertical', lineHeight: 1.6 }} />
             </div>
+
+            {formError && (
+              <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', color: '#fca5a5', borderRadius: 8, padding: '9px 12px', fontSize: 12, marginBottom: 14 }}>
+                {formError}
+              </div>
+            )}
 
             <div style={{ display: 'flex', gap: 8 }}>
               <button

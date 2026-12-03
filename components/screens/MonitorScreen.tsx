@@ -6,6 +6,7 @@ import { useMonitoring } from '@/lib/useMonitoring';
 import AppLayout from '../AppLayout';
 import CameraGrid from '../CameraGrid';
 import AlertManagerModal from '../AlertManagerModal';
+import ConfirmModal from '../ConfirmModal';
 import { Domain, Incident } from '@/lib/types';
 import { createInitialSiteData } from '@/lib/siteEngine';
 import { generateReport, generateInsurerReport } from '@/lib/report';
@@ -26,6 +27,7 @@ export default function DashboardScreen() {
 
   const [alertManagerOpen, setAlertManagerOpen] = useState(false);
   const [alertManagerIncident, setAlertManagerIncident] = useState<Incident | null>(null);
+  const [packLimitModalOpen, setPackLimitModalOpen] = useState(false);
 
   const siteData = site ? state.siteDataById[site.id] || createInitialSiteData(site) : null;
   const isSiteMonitoring = Boolean(site && monitoring.isActive && monitoring.activeSiteId === site.id);
@@ -34,7 +36,7 @@ export default function DashboardScreen() {
 
   const handleExportPack = (inc: Incident) => {
     if (packLimitReached) {
-      alert(`Core plan includes ${plan.evidencePackLimit} evidence packs per year. Upgrade to Pro (£449/mo) or Multi-site for unlimited packs.`);
+      setPackLimitModalOpen(true);
       return;
     }
     dispatch({ type: 'RECORD_EVIDENCE_PACK' });
@@ -595,6 +597,17 @@ export default function DashboardScreen() {
           </div>
         </div>
       </AppLayout>
+      <ConfirmModal
+        open={packLimitModalOpen}
+        title="Annual Evidence Pack Limit Reached"
+        message={`Your ${plan.name} plan (${plan.priceLabel}) includes ${plan.evidencePackLimit} sealed evidence packs per year (${state.evidencePacksExported}/${plan.evidencePackLimit} used).`}
+        detail="Upgrade to Pro (£449/mo) or Multi-site (£1,200/4 sites) in Settings for unlimited Evidence Packs and Insurer Risk & Claims Reports."
+        confirmLabel="Upgrade Plan →"
+        cancelLabel="Close"
+        variant="primary"
+        onConfirm={() => dispatch({ type: 'SET_SCREEN', screen: 'settings' })}
+        onClose={() => setPackLimitModalOpen(false)}
+      />
     </>
   );
 }

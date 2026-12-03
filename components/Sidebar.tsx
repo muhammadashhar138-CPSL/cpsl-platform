@@ -116,17 +116,19 @@ export default function Sidebar({
             color: planColors.text,
             borderRadius: 6,
             padding: '5px 8px',
-            fontSize: 10,
+            fontSize: 9.5,
             fontWeight: 800,
-            letterSpacing: 0.5,
+            letterSpacing: 0.3,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 6,
+            whiteSpace: 'nowrap',
           }}
         >
-          <span>{plan.badgeLabel}</span>
-          <span style={{ opacity: 0.8 }}>{plan.hasMultiSite ? 'Multi-site' : '1 Site'}</span>
+          <span style={{ whiteSpace: 'nowrap' }}>{plan.badgeLabel}</span>
+          <span style={{ opacity: 0.85, whiteSpace: 'nowrap' }}>{plan.hasMultiSite ? '4+ Sites' : '1 Site'}</span>
         </button>
       </div>
 
