@@ -2,6 +2,24 @@ export type SiteType = 'warehouse' | 'workshop' | 'logistics' | 'supply';
 export type Severity = 'critical' | 'high' | 'medium';
 export type Domain = 'cctv' | 'access' | 'machine' | 'network';
 
+export interface SiteCamera {
+  id: string;
+  zone: string;
+  label: string;
+  baseStatus: 'clear' | 'motion';
+}
+
+export interface DeviceClockProfile {
+  id: string;
+  domain: Domain;
+  name: string;
+  vendor: string;
+  offsetLabel: string;
+  uncertaintyLabel: string;
+  anchorsCollected: number;
+  reconciled: boolean;
+}
+
 export interface Site {
   id: string;
   name: string;
@@ -13,6 +31,12 @@ export interface Site {
   sources: Record<Domain, boolean>;
   monitoring: boolean;
   created: string;
+  cctvSystem?: string;
+  accessSystem?: string;
+  edgeHardware?: string;
+  operatingHours?: string;
+  cameraCount?: number;
+  baselineDay?: number; // 0 = brand new site in Learning Mode, 14 = calibrated pilot site
 }
 
 export interface ChainEvent {
@@ -20,6 +44,9 @@ export interface ChainEvent {
   label: string;
   detail: string;
   conf: number;
+  evidenceTag?: 'O' | 'I';
+  evidenceId?: string;
+  clockNote?: string;
 }
 
 export interface Incident {
@@ -31,12 +58,65 @@ export interface Incident {
   latency: number;
   gapsFilled: number;
   classification: string;
+  siteId?: string;
   siteName: string;
   siteType: SiteType;
   time: string;
   chain: ChainEvent[];
   narrative: string;
   response: string[];
+  rating?: 'useful' | 'noise' | 'unsure';
+  completedActions?: Record<number, string>;
+  merkleRoot?: string;
+  sha256Digest?: string;
+  gapNote?: string;
+  mitreTags?: string[];
+}
+
+export interface TimelineEntry {
+  icon: string;
+  color: string;
+  ev: string;
+  time: string;
+}
+
+export interface ChainTimelineEvent {
+  domain: Domain;
+  label: string;
+  time: string;
+  conf: number;
+  evidenceTag?: 'O' | 'I';
+  evidenceId?: string;
+  clockNote?: string;
+}
+
+export interface SiteMonitoringData {
+  feeds: Record<Domain, FeedItem[]>;
+  counts: Record<Domain, number>;
+  totalEvents: number;
+  latency: number;
+  cpuUsage: number;
+  threatScore: number | null;
+  confidence: number;
+  chainLatency: number;
+  chainEvents: ChainTimelineEvent[];
+  alertActive: boolean;
+  alertTitle: string;
+  narText: string;
+  narActive: boolean;
+  narReady: boolean;
+  incidentQueue: Incident[];
+  timeline: TimelineEntry[];
+  siteRisk: string;
+  activeScenario: Incident | null;
+  cameras: SiteCamera[];
+  clockProfiles: DeviceClockProfile[];
+  activityBars: ActivityBar[];
+  baselineProgress: number; // 0..100
+  baselineDays: number;     // 0..14
+  siteReadiness: number;    // 0..100
+  avgDailyEvents: number;
+  uptime: string;
 }
 
 export interface FeedItem {
@@ -46,6 +126,12 @@ export interface FeedItem {
   time: string;
   isAnom: boolean;
   domain: Domain;
+}
+
+export interface ActivityBar {
+  hour: number;
+  normal: number;
+  anomaly: number;
 }
 
 export type Screen =

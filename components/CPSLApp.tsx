@@ -1,6 +1,7 @@
 'use client';
 
 import { StoreProvider, useStore } from '@/lib/store';
+import { getPlanConfig } from '@/lib/plans';
 import ErrorBoundary from './ErrorBoundary';
 import LoginScreen from './screens/LoginScreen';
 import MultiSiteScreen from './screens/MultiSiteScreen';
@@ -21,26 +22,28 @@ import IncidentModal from './IncidentModal';
 
 function AppRouter() {
   const { state } = useStore();
-  const s = state.screen;
+  const plan = getPlanConfig(state.settings.subscriptionLevel);
+  const rawScreen = state.isAuthenticated ? state.screen : 'login';
+  const s = rawScreen === 'multiSite' && !plan.hasMultiSite ? 'dashboard' : rawScreen;
 
   return (
     <>
-      {s === 'login'          && <LoginScreen />}
-      {s === 'multiSite'      && <MultiSiteScreen />}
-      {s === 'addSite'        && <AddSiteScreen />}
-      {s === 'dashboard'      && <DashboardScreen />}
-      {s === 'incidentQueue'  && <IncidentQueueScreen />}
-      {s === 'dataSources'    && <DataSourcesScreen />}
-      {s === 'siteBaselines'  && <SiteBaselinesScreen />}
-      {s === 'alertRules'     && <AlertRulesScreen />}
-      {s === 'reports'        && <ReportsScreen />}
-      {s === 'teamRoles'      && <TeamRolesScreen />}
-      {s === 'settings'       && <SettingsScreen />}
+      {s === 'login' && <LoginScreen />}
+      {s === 'multiSite' && <MultiSiteScreen />}
+      {s === 'addSite' && <AddSiteScreen />}
+      {s === 'dashboard' && <DashboardScreen />}
+      {s === 'incidentQueue' && <IncidentQueueScreen />}
+      {s === 'dataSources' && <DataSourcesScreen />}
+      {s === 'siteBaselines' && <SiteBaselinesScreen />}
+      {s === 'alertRules' && <AlertRulesScreen />}
+      {s === 'reports' && <ReportsScreen />}
+      {s === 'teamRoles' && <TeamRolesScreen />}
+      {s === 'settings' && <SettingsScreen />}
       {s === 'incidentDetail' && <IncidentDetailScreen />}
-      {s === 'profile'        && <ProfileScreen />}
-      {s === 'help'           && <HelpScreen />}
-      {s === 'about'          && <AboutScreen />}
-      {state.modalIncident    && <IncidentModal />}
+      {s === 'profile' && <ProfileScreen />}
+      {s === 'help' && <HelpScreen />}
+      {s === 'about' && <AboutScreen />}
+      {state.isAuthenticated && state.modalIncident && <IncidentModal />}
     </>
   );
 }
