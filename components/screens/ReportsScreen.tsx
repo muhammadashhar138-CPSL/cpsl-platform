@@ -1,15 +1,18 @@
 'use client';
 
+import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import { getPlanConfig, getVisibleSites } from '@/lib/plans';
 import AppLayout from '../AppLayout';
 import SiteFilterDropdown from '../SiteFilterDropdown';
+import ConfirmModal from '../ConfirmModal';
 import { generateReport, generateInsurerReport } from '@/lib/report';
 import { createInitialSiteData } from '@/lib/siteEngine';
 import { Incident } from '@/lib/types';
 
 export default function ReportsScreen() {
   const { state, dispatch } = useStore();
+  const [packLimitModalOpen, setPackLimitModalOpen] = useState(false);
   const plan = getPlanConfig(state.settings.subscriptionLevel);
   const visibleSites = getVisibleSites(state.sites, state.activeSite, plan.id);
 
@@ -41,7 +44,7 @@ export default function ReportsScreen() {
 
   const handleExportPack = (inc: Incident) => {
     if (packLimitReached) {
-      alert(`Core plan includes ${plan.evidencePackLimit} evidence packs per year. Upgrade to Pro (£449/mo) or Multi-site for unlimited packs.`);
+      setPackLimitModalOpen(true);
       return;
     }
     dispatch({ type: 'RECORD_EVIDENCE_PACK' });
@@ -165,6 +168,17 @@ export default function ReportsScreen() {
           ))
         )}
       </div>
+      <ConfirmModal
+        open={packLimitModalOpen}
+        title="Annual Evidence Pack Limit Reached"
+        message={`Your ${plan.name} plan (${plan.priceLabel}) includes ${plan.evidencePackLimit} sealed evidence packs per year (${state.evidencePacksExported}/${plan.evidencePackLimit} used).`}
+        detail="Upgrade to Pro (£449/mo) or Multi-site (£1,200/4 sites) in Settings for unlimited Evidence Packs and Insurer Risk & Claims Reports."
+        confirmLabel="Upgrade Plan →"
+        cancelLabel="Close"
+        variant="primary"
+        onConfirm={() => dispatch({ type: 'SET_SCREEN', screen: 'settings' })}
+        onClose={() => setPackLimitModalOpen(false)}
+      />
     </AppLayout>
   );
 }

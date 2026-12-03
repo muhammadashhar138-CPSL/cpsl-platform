@@ -478,6 +478,7 @@ function reducer(state: AppState, action: Action): AppState {
         localStorage.removeItem('cpsl_team');
         localStorage.removeItem('cpsl_monitoring');
         localStorage.removeItem('cpsl_packs_exported');
+        localStorage.setItem('cpsl_storage_version', 'cpsl_v2');
       }
       const siteDataById = buildDemoSiteDataMap(demoSites);
       safeSave('cpsl_sites', demoSites);
@@ -780,6 +781,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate all persisted per-site state once on mount
   useEffect(() => {
+    const STORAGE_SCHEMA_VERSION = 'cpsl_v2';
+    if (localStorage.getItem('cpsl_storage_version') !== STORAGE_SCHEMA_VERSION) {
+      localStorage.removeItem('cpsl_sites');
+      localStorage.removeItem('cpsl_site_data');
+      localStorage.removeItem('cpsl_incidents');
+      localStorage.removeItem('cpsl_settings');
+      localStorage.removeItem('cpsl_rules');
+      localStorage.removeItem('cpsl_team');
+      localStorage.removeItem('cpsl_monitoring');
+      localStorage.removeItem('cpsl_packs_exported');
+      localStorage.setItem('cpsl_storage_version', STORAGE_SCHEMA_VERSION);
+    }
+
     const rawSites = localStorage.getItem('cpsl_sites');
     const sites = safeParse<Site[]>(rawSites, demoSites);
     if (!rawSites) safeSave('cpsl_sites', demoSites);

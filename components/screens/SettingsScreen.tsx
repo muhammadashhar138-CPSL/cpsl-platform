@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import { PLAN_CONFIG, getPlanConfig, PlanTier } from '@/lib/plans';
 import AppLayout from '../AppLayout';
+import ConfirmModal from '../ConfirmModal';
 import { Settings } from '@/lib/settingsTypes';
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (val: boolean) => void }) {
@@ -76,6 +77,7 @@ export default function SettingsScreen() {
   const [activeTab, setActiveTab] = useState<'billing' | 'general' | 'integrations' | 'notifications' | 'privacy' | 'system'>('billing');
   const [saved, setSaved] = useState(false);
   const [modal, setModal] = useState<'api' | 'slack' | 'teams' | 'webhooks' | 'payment' | null>(null);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [apiKey] = useState('cpsl_live_key_uk_edge_01');
   const [slackWebhook, setSlackWebhook] = useState(state.settings.integrations.slack?.webhook || 'https://hooks.slack.com/services/...');
   const [teamsWebhook, setTeamsWebhook] = useState(state.settings.integrations.teams?.webhook || 'https://outlook.webhook.office.com/...');
@@ -392,10 +394,7 @@ export default function SettingsScreen() {
               sub="Clear cached localStorage sites &amp; incidents and restore clean 3-site defaults"
               control={
                 <button
-                  onClick={() => {
-                    if (!confirm('Reset all local demo sites and cached incidents?')) return;
-                    dispatch({ type: 'RESET_DEMO_STORAGE' });
-                  }}
+                  onClick={() => setConfirmResetOpen(true)}
                   style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--warn)', borderRadius: 6, padding: '6px 12px', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}
                 >
                   Reset Data
@@ -455,6 +454,17 @@ export default function SettingsScreen() {
           <input value={cardNumber} onChange={e => setCardNumber(e.target.value)} style={{ width: '100%', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '10px 12px', fontSize: 12, outline: 'none' }} />
         </SettingsModal>
       )}
+
+      <ConfirmModal
+        open={confirmResetOpen}
+        title="Reset Demo Storage"
+        message="Reset all local demo sites, telemetry caches, and recorded incidents?"
+        detail="This restores the clean 3-site default dataset and clears any custom sites created in this browser."
+        confirmLabel="Reset Demo Data"
+        variant="danger"
+        onConfirm={() => dispatch({ type: 'RESET_DEMO_STORAGE' })}
+        onClose={() => setConfirmResetOpen(false)}
+      />
     </AppLayout>
   );
 }

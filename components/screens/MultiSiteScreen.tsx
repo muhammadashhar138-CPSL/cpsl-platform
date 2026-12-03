@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import { getPlanConfig } from '@/lib/plans';
 import AppLayout from '../AppLayout';
+import ConfirmModal from '../ConfirmModal';
 import { Site } from '@/lib/types';
 
 const typeConfig = {
@@ -16,6 +17,7 @@ const typeConfig = {
 export default function MultiSiteScreen() {
   const { state, dispatch } = useStore();
   const [viewTab, setViewTab] = useState<'sites' | 'benchmark' | 'partner'>('sites');
+  const [siteToDelete, setSiteToDelete] = useState<Site | null>(null);
   const plan = getPlanConfig(state.settings.subscriptionLevel);
 
   const openSite = (site: Site) => {
@@ -23,10 +25,9 @@ export default function MultiSiteScreen() {
     dispatch({ type: 'SET_SCREEN', screen: 'dashboard' });
   };
 
-  const deleteSite = (e: React.MouseEvent, id: string) => {
+  const requestDeleteSite = (e: React.MouseEvent, site: Site) => {
     e.stopPropagation();
-    if (!confirm('Remove this site and its isolated data?')) return;
-    dispatch({ type: 'DELETE_SITE', id });
+    setSiteToDelete(site);
   };
 
   const incCount = (site: Site) =>
@@ -145,7 +146,8 @@ export default function MultiSiteScreen() {
                   }}
                 >
                   <button
-                    onClick={e => deleteSite(e, site.id)}
+                    onClick={e => requestDeleteSite(e, site)}
+                    aria-label={`Remove ${site.name}`}
                     style={{ position: 'absolute', top: 12, right: 12, background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--muted)', borderRadius: 6, padding: '3px 8px', fontSize: 11, cursor: 'pointer' }}
                   >
                     ✕
@@ -263,6 +265,18 @@ export default function MultiSiteScreen() {
           </div>
         )}
       </div>
+      <ConfirmModal
+        open={Boolean(siteToDelete)}
+        title="Remove Site"
+        message={`Remove "${siteToDelete?.name || ''}" from your estate?`}
+        detail="All isolated feeds, camera states, clock profiles, and incident history stored for this site will be deleted from this browser."
+        confirmLabel="Remove Site"
+        variant="danger"
+        onConfirm={() => {
+          if (siteToDelete) dispatch({ type: 'DELETE_SITE', id: siteToDelete.id });
+        }}
+        onClose={() => setSiteToDelete(null)}
+      />
     </AppLayout>
   );
 }

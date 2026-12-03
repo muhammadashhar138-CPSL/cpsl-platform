@@ -5,6 +5,7 @@ import { useStore } from '@/lib/store';
 import { getPlanConfig, getVisibleSites } from '@/lib/plans';
 import AppLayout from '../AppLayout';
 import SiteFilterDropdown from '../SiteFilterDropdown';
+import ConfirmModal from '../ConfirmModal';
 import { generateReport } from '@/lib/report';
 import { Incident } from '@/lib/types';
 
@@ -12,6 +13,7 @@ export default function IncidentQueueScreen() {
   const { state, dispatch } = useStore();
   const [filter, setFilter] = useState<'all' | 'critical' | 'high' | 'medium'>('all');
   const [search, setSearch] = useState('');
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const plan = getPlanConfig(state.settings.subscriptionLevel);
   const visibleSites = getVisibleSites(state.sites, state.activeSite, plan.id);
@@ -73,10 +75,7 @@ export default function IncidentQueueScreen() {
             <SiteFilterDropdown />
             {scopedIncidents.length > 0 && (
               <button
-                onClick={() => {
-                  if (!confirm('Clear incidents for the selected site(s)?')) return;
-                  dispatch({ type: 'CLEAR_SELECTED_INCIDENTS', siteIds: effectiveSelected });
-                }}
+                onClick={() => setConfirmClearOpen(true)}
                 style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--muted2)', borderRadius: 8, padding: '8px 12px', fontSize: 12, cursor: 'pointer' }}
               >
                 🗑 Clear Incidents
@@ -173,6 +172,16 @@ export default function IncidentQueueScreen() {
           ))
         )}
       </div>
+      <ConfirmModal
+        open={confirmClearOpen}
+        title="Clear Site Incidents"
+        message={`Clear ${scopedIncidents.length} recorded incident${scopedIncidents.length === 1 ? '' : 's'} for ${selectedSites.length === 1 ? selectedSites[0].name : `${selectedSites.length} selected sites`}?`}
+        detail="Incidents for any unselected sites will remain untouched."
+        confirmLabel="Clear Incidents"
+        variant="danger"
+        onConfirm={() => dispatch({ type: 'CLEAR_SELECTED_INCIDENTS', siteIds: effectiveSelected })}
+        onClose={() => setConfirmClearOpen(false)}
+      />
     </AppLayout>
   );
 }
