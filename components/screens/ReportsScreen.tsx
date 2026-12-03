@@ -1,19 +1,18 @@
 'use client';
 
-import { useState } from 'react';
 import { useStore } from '@/lib/store';
-import { getPlanConfig, getVisibleSites } from '@/lib/plans';
+import { getVisibleSites } from '@/lib/plans';
 import AppLayout from '../AppLayout';
 import SiteFilterDropdown from '../SiteFilterDropdown';
-import ConfirmModal from '../ConfirmModal';
-import { generateReport, generateInsurerReport } from '@/lib/report';
+import PackLimitModal from '../PackLimitModal';
+import { generateInsurerReport } from '@/lib/report';
 import { createInitialSiteData } from '@/lib/siteEngine';
+import { useEvidencePackExport } from '@/lib/useEvidencePackExport';
 import { Incident } from '@/lib/types';
 
 export default function ReportsScreen() {
   const { state, dispatch } = useStore();
-  const [packLimitModalOpen, setPackLimitModalOpen] = useState(false);
-  const plan = getPlanConfig(state.settings.subscriptionLevel);
+  const { plan, packLimitReached, packLimitModalOpen, setPackLimitModalOpen, exportPack } = useEvidencePackExport();
   const visibleSites = getVisibleSites(state.sites, state.activeSite, plan.id);
 
   const effectiveSelected =
@@ -38,18 +37,6 @@ export default function ReportsScreen() {
   const incidents = [...scoped].reverse();
   const activeSite = selectedSites[0] || state.activeSite || visibleSites[0];
   const activeSiteData = activeSite ? state.siteDataById[activeSite.id] || createInitialSiteData(activeSite) : null;
-
-  const packLimitReached =
-    plan.evidencePackLimit !== null && state.evidencePacksExported >= plan.evidencePackLimit;
-
-  const handleExportPack = (inc: Incident) => {
-    if (packLimitReached) {
-      setPackLimitModalOpen(true);
-      return;
-    }
-    dispatch({ type: 'RECORD_EVIDENCE_PACK' });
-    generateReport(inc);
-  };
 
   const openDetail = (inc: Incident) => {
     dispatch({ type: 'SET_DETAIL_INCIDENT', incident: inc });
@@ -151,7 +138,7 @@ export default function ReportsScreen() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 7, alignItems: 'flex-end', flexShrink: 0 }}>
                 <button
-                  onClick={() => handleExportPack(s)}
+                  onClick={() => exportPack(s)}
                   style={{ background: packLimitReached ? 'var(--surface2)' : 'var(--accent)', color: packLimitReached ? 'var(--muted)' : '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}
                 >
                   {packLimitReached ? '🔒 Limit Reached (2/2)' : '📥 Export Evidence Pack'}
@@ -168,17 +155,7 @@ export default function ReportsScreen() {
           ))
         )}
       </div>
-      <ConfirmModal
-        open={packLimitModalOpen}
-        title="Annual Evidence Pack Limit Reached"
-        message={`Your ${plan.name} plan (${plan.priceLabel}) includes ${plan.evidencePackLimit} sealed evidence packs per year (${state.evidencePacksExported}/${plan.evidencePackLimit} used).`}
-        detail="Upgrade to Pro (£449/mo) or Multi-site (£1,200/4 sites) in Settings for unlimited Evidence Packs and Insurer Risk & Claims Reports."
-        confirmLabel="Upgrade Plan →"
-        cancelLabel="Close"
-        variant="primary"
-        onConfirm={() => dispatch({ type: 'SET_SCREEN', screen: 'settings' })}
-        onClose={() => setPackLimitModalOpen(false)}
-      />
+      <PackLimitModal open={packLimitModalOpen} onClose={() => setPackLimitModalOpen(false)} />
     </AppLayout>
   );
 }

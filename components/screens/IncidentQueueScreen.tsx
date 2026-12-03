@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
-import { getPlanConfig, getVisibleSites } from '@/lib/plans';
+import { getVisibleSites } from '@/lib/plans';
 import AppLayout from '../AppLayout';
 import SiteFilterDropdown from '../SiteFilterDropdown';
 import ConfirmModal from '../ConfirmModal';
-import { generateReport } from '@/lib/report';
+import PackLimitModal from '../PackLimitModal';
+import { useEvidencePackExport } from '@/lib/useEvidencePackExport';
 import { Incident } from '@/lib/types';
 
 export default function IncidentQueueScreen() {
@@ -15,7 +16,7 @@ export default function IncidentQueueScreen() {
   const [search, setSearch] = useState('');
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
-  const plan = getPlanConfig(state.settings.subscriptionLevel);
+  const { plan, packLimitReached, packLimitModalOpen, setPackLimitModalOpen, exportPack } = useEvidencePackExport();
   const visibleSites = getVisibleSites(state.sites, state.activeSite, plan.id);
 
   const effectiveSelected =
@@ -163,8 +164,8 @@ export default function IncidentQueueScreen() {
                   <button onClick={() => openModal(inc)} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', borderRadius: 7, padding: '6px 14px', fontSize: 12, cursor: 'pointer' }}>
                     🔍 Quick View
                   </button>
-                  <button onClick={() => { dispatch({ type: 'RECORD_EVIDENCE_PACK' }); generateReport(inc); }} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', borderRadius: 7, padding: '6px 14px', fontSize: 12, cursor: 'pointer' }}>
-                    📥 Evidence Pack
+                  <button onClick={() => exportPack(inc)} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: packLimitReached ? 'var(--muted)' : 'var(--text)', borderRadius: 7, padding: '6px 14px', fontSize: 12, cursor: 'pointer' }}>
+                    {packLimitReached ? '🔒 Pack Limit' : '📥 Evidence Pack'}
                   </button>
                 </div>
               </div>
@@ -182,6 +183,7 @@ export default function IncidentQueueScreen() {
         onConfirm={() => dispatch({ type: 'CLEAR_SELECTED_INCIDENTS', siteIds: effectiveSelected })}
         onClose={() => setConfirmClearOpen(false)}
       />
+      <PackLimitModal open={packLimitModalOpen} onClose={() => setPackLimitModalOpen(false)} />
     </AppLayout>
   );
 }

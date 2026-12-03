@@ -9,7 +9,7 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export function generateReport(s: Incident) {
+export function generateReport(s: Incident, retentionDays = 90) {
   const safeId = escapeHtml(s.id);
   const safeSite = escapeHtml(s.siteName || '—');
   const safeClass = escapeHtml(s.classification);
@@ -104,7 +104,7 @@ th{background:#f9fafb;font-weight:700;color:#374151;}
 <table>
   <tr><th>Clock Reconciliation Target</th><td>≤ 1s median residual error (±5 min drift)</td><th>Event Linking Target</th><td>Precision ≥ 0.85 / Recall ≥ 0.75</td></tr>
   <tr><th>Calibration Target (ECE)</th><td>≤ 5% expected calibration error</td><th>Narrative Integrity</th><td>100% sentences tied to evidence IDs</td></tr>
-  <tr><th>Data Leaves Site</th><td>Never — raw video &amp; packet payloads stay on edge</td><th>Retention Enforced</th><td>90 days metadata / 36 months evidence packs</td></tr>
+  <tr><th>Data Leaves Site</th><td>Never — raw video &amp; packet payloads stay on edge</td><th>Retention Enforced</th><td>${retentionDays} days metadata / 36 months evidence packs</td></tr>
 </table>
 
 <h2>6. Recommended Response Actions</h2>
@@ -164,7 +164,7 @@ export function generateInsurerReport(site: Site, siteData: SiteMonitoringData, 
 <div class="header">
   <div>
     <div class="logo">CPSL — Insurer Risk &amp; Claims Evidence Report</div>
-    <div class="sub">UKES Intelligence &amp; Correlation Engine · ${escapeHtml(site.name)} (${escapeHtml(site.city || 'UK')})</div>
+    <div class="sub">Incident Reconstruction Engine (IRE) · ${escapeHtml(site.name)} (${escapeHtml(site.city || 'UK')})</div>
   </div>
   <div class="badge">${escapeHtml(site.type.toUpperCase())} SITE</div>
 </div>
@@ -172,7 +172,7 @@ export function generateInsurerReport(site: Site, siteData: SiteMonitoringData, 
 <div class="summary-grid">
   <div class="kpi"><div class="kpi-val">${siteData.cameras.length}</div><div class="kpi-lbl">Monitored Cameras</div></div>
   <div class="kpi"><div class="kpi-val">${activeDomains.length}/4</div><div class="kpi-lbl">Active Telemetry Domains</div></div>
-  <div class="kpi"><div class="kpi-val">${clockReadyCount}/${siteData.clockProfiles.length}</div><div class="kpi-lbl">NTP Clock-Synced Sources</div></div>
+  <div class="kpi"><div class="kpi-val">${clockReadyCount}/${siteData.clockProfiles.length}</div><div class="kpi-lbl">Cross-Modal Reconciled Sources</div></div>
   <div class="kpi"><div class="kpi-val">${siteData.baselineProgress < 100 ? 'Learning' : `${siteData.baselineDays}d Ready`}</div><div class="kpi-lbl">Site Baseline Status</div></div>
 </div>
 

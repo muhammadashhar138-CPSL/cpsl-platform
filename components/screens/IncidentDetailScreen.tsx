@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import AppLayout from '../AppLayout';
 import AlertManagerModal from '../AlertManagerModal';
-import { generateReport } from '@/lib/report';
+import PackLimitModal from '../PackLimitModal';
+import { useEvidencePackExport } from '@/lib/useEvidencePackExport';
 
 const domColors: Record<string, string> = { cctv: '#1a7fe8', access: '#22c55e', machine: '#f59e0b', network: '#ef4444' };
 
@@ -13,6 +14,7 @@ export default function IncidentDetailScreen() {
   const s = state.detailIncident;
   const [alertOpen, setAlertOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const { packLimitReached, packLimitModalOpen, setPackLimitModalOpen, exportPack } = useEvidencePackExport();
 
   if (!s) {
     return (
@@ -27,7 +29,8 @@ export default function IncidentDetailScreen() {
             ← Back to Queue
           </button>
         </div>
-      </AppLayout>
+        <PackLimitModal open={packLimitModalOpen} onClose={() => setPackLimitModalOpen(false)} />
+    </AppLayout>
     );
   }
 
@@ -67,10 +70,10 @@ export default function IncidentDetailScreen() {
             </div>
             <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
               <button
-                onClick={() => generateReport(s)}
-                style={{ background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 8, padding: '9px 18px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+                onClick={() => exportPack(s)}
+                style={{ background: packLimitReached ? 'var(--surface2)' : 'var(--accent)', color: packLimitReached ? 'var(--muted)' : '#fff', border: 'none', borderRadius: 8, padding: '9px 18px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
               >
-                📥 Export Evidence Pack
+                {packLimitReached ? '🔒 Pack Limit Reached' : '📥 Export Evidence Pack'}
               </button>
               <button
                 onClick={() => setAlertOpen(true)}
@@ -205,10 +208,10 @@ export default function IncidentDetailScreen() {
             <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 18 }}>
               <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12 }}>Actions</div>
               <button
-                onClick={() => generateReport(s)}
-                style={{ width: '100%', background: 'var(--accent)', color: '#fff', border: '1px solid var(--accent)', borderRadius: 8, padding: '9px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginBottom: 8, textAlign: 'left' }}
+                onClick={() => exportPack(s)}
+                style={{ width: '100%', background: packLimitReached ? 'var(--surface2)' : 'var(--accent)', color: packLimitReached ? 'var(--muted)' : '#fff', border: `1px solid ${packLimitReached ? 'var(--border)' : 'var(--accent)'}`, borderRadius: 8, padding: '9px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginBottom: 8, textAlign: 'left' }}
               >
-                📥 Export Sealed Evidence Pack
+                {packLimitReached ? '🔒 Pack Limit Reached' : '📥 Export Sealed Evidence Pack'}
               </button>
               <button
                 onClick={() => setAlertOpen(true)}
@@ -230,6 +233,7 @@ export default function IncidentDetailScreen() {
           </div>
         </div>
       </div>
+      <PackLimitModal open={packLimitModalOpen} onClose={() => setPackLimitModalOpen(false)} />
     </AppLayout>
   );
 }
