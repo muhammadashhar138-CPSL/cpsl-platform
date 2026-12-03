@@ -11,21 +11,33 @@ export default function AboutScreen() {
 
         <div style={{ background: 'linear-gradient(135deg, rgba(26,127,232,0.1) 0%, rgba(139,92,246,0.05) 100%)', border: '1px solid rgba(26,127,232,0.2)', borderRadius: 14, padding: 28, marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
-            <div style={{ width: 56, height: 56, background: 'var(--accent)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 900, color: '#fff' }}>C</div>
+            <div style={{ width: 56, height: 56, background: 'var(--accent)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 900, color: '#fff' }}>
+              C
+            </div>
             <div>
-              <div style={{ fontSize: 22, fontWeight: 900 }}>Cyber-Physical Security Layer</div>
-              <div style={{ fontSize: 13, color: 'var(--muted)' }}>Industrial Intelligence Platform for UK SMEs · TRL 7 Prototype</div>
+              <div style={{ fontSize: 22, fontWeight: 900 }}>Cyber-Physical Security Layer Ltd</div>
+              <div style={{ fontSize: 13, color: 'var(--muted)' }}>Evidence-Grade Incident Reconstruction for UK SMEs · TRL 4 Prototype</div>
             </div>
           </div>
           <div style={{ fontSize: 13, lineHeight: 1.8, color: 'var(--muted2)' }}>
-            CPSL introduces an innovative industrial intelligence platform that bridges the visibility gap for small-to-medium UK warehouses and vehicle workshops using AI-powered real-time incident reconstruction. By combining cross-domain signal fusion, computer vision metadata, and probabilistic modeling, the system enables the instant conversion of fragmented operational logs into coherent &ldquo;Incident Narratives.&rdquo;
+            CPSL connects to existing brownfield cameras, door controllers, machines, and network switches via an on-site edge node. It seals events at capture (SHA-256 + hourly Merkle root), reconciles unsynchronised device clocks using cross-modal anchor events, maintains an Evidence Graph with a separated Gap Ledger, and compiles a constrained narrative in which every sentence cites Observed [O] or Inferred [I] evidence IDs.
           </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24 }}>
           {[
-            { name: 'Muhammad Ashhar', role: 'Co-Founder · AI Architecture', init: 'MA', detail: 'Directed the AI model architecture, feature extraction, and classification models for cross-domain anomaly detection. MSc Cyber Security & Forensics, University of Westminster.' },
-            { name: 'Ahtisham Javed', role: 'Co-Founder · IoT Security', init: 'AJ', detail: 'Led IoT security validation and Incident Reconstruction logic. Professional background in logistics operations (FedEx Express). MSc Cyber Security & Forensics, University of Westminster.' },
+            {
+              name: 'Muhammad Ashhar',
+              role: 'Co-Founder & CEO · AI & Forensic Logic',
+              init: 'MA',
+              detail: 'Leads product direction, IRE scoring & reconstruction logic, and commercial discovery. MSc Cyber Security & Forensics, University of Westminster.',
+            },
+            {
+              name: 'Muhammad Asil Shahzad',
+              role: 'Co-Founder & CTO · Edge & Security Architecture',
+              init: 'AS',
+              detail: 'Leads five-layer architecture, edge gateway engineering, IoT security, and pilot evaluation protocol. MSc Cyber Security & Forensics, University of Westminster.',
+            },
           ].map(f => (
             <div key={f.name} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
@@ -41,15 +53,15 @@ export default function AboutScreen() {
         </div>
 
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 14 }}>Platform Status</div>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 14 }}>Verified Readiness &amp; Evaluation Targets</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
             {[
-              { label: 'TRL Level', value: '7 — Operational Prototype', color: 'var(--ok)' },
-              { label: 'IRE Accuracy', value: '91% in high-noise environments', color: 'var(--accent)' },
-              { label: 'Latency', value: '<500ms correlation', color: 'var(--ok)' },
-              { label: 'False Pos. Reduction', value: '95% vs. generic IT tools', color: 'var(--ok)' },
-              { label: 'Data Sovereignty', value: 'Edge-only — never leaves site', color: 'var(--ok)' },
-              { label: 'Visa Programme', value: 'UK Innovator Founder Visa', color: 'var(--accent)' },
+              { label: 'Current Readiness', value: 'TRL 4 — Prototype & Test Rig', color: 'var(--accent)' },
+              { label: 'Clock Target', value: '≤ 1s residual error (±5m drift)', color: 'var(--ok)' },
+              { label: 'Event Linking Target', value: 'Precision ≥ 0.85 / Recall ≥ 0.75', color: 'var(--ok)' },
+              { label: 'Calibration Target', value: 'ECE ≤ 5% (Gap Ledger)', color: 'var(--ok)' },
+              { label: 'Data Sovereignty', value: 'Edge-only video & raw logs', color: 'var(--ok)' },
+              { label: 'Next Milestone', value: 'Independent Evaluation (M6)', color: 'var(--accent)' },
             ].map(s => (
               <div key={s.label} style={{ background: 'var(--surface2)', borderRadius: 8, padding: '12px 14px' }}>
                 <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>{s.label}</div>

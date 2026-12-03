@@ -22,10 +22,11 @@ export interface Settings {
   siteName: string;
   siteType: string;
   contactEmail: string;
-  subscriptionLevel: 'free' | 'pro' | 'enterprise';
+  subscriptionLevel: 'core' | 'pro' | 'multisite';
   notifications: Notifications;
   dataRetention: number; // days
   twoFactorEnabled: boolean;
+  sessionTimeout: string;
   integrations: Integrations;
   userId?: string;
   updatedAt?: string;

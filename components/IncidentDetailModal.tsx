@@ -23,21 +23,22 @@ export default function IncidentDetailModal({ incident, onClose, onAlert }: Prop
   const colors = severityColors[incident.severity];
 
   return (
-    <div onClick={e => { if ((e.target as HTMLElement).id === 'incident-overlay') onClose(); }}
+    <div
+      onClick={e => {
+        if ((e.target as HTMLElement).id === 'incident-overlay') onClose();
+      }}
       id="incident-overlay"
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
+    >
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 14, width: 700, maxWidth: '95vw', maxHeight: '90vh', overflowY: 'auto', padding: 28 }}>
-
-        {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
           <div>
             <div style={{ fontSize: 20, fontWeight: 800, marginBottom: 4 }}>🚨 Incident Detected</div>
-            <div style={{ fontSize: 12, color: 'var(--muted)' }}>{incident.time}</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)' }}>{incident.time} · {incident.siteName}</div>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--muted)', fontSize: 24, cursor: 'pointer' }}>✕</button>
         </div>
 
-        {/* Incident Summary */}
         <div style={{ background: colors.bg, border: `1px solid ${colors.border}`, borderRadius: 10, padding: 16, marginBottom: 20 }}>
           <div style={{ display: 'flex', alignItems: 'start', gap: 12 }}>
             <div style={{ fontSize: 24 }}>⚠️</div>
@@ -47,21 +48,22 @@ export default function IncidentDetailModal({ incident, onClose, onAlert }: Prop
               <div style={{ display: 'flex', gap: 16, fontSize: 12 }}>
                 <span><strong>Threat:</strong> {incident.threatScore}%</span>
                 <span><strong>Confidence:</strong> {incident.confidence}%</span>
-                <span><strong>Domains:</strong> {incident.chain.length}</span>
+                <span><strong>Steps:</strong> {incident.chain.length}</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Chain Events Timeline */}
         <div style={{ marginBottom: 20 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>Suspicion Chain</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {incident.chain.map((event, i) => (
-              <div key={i} style={{ display: 'flex', gap: 12, padding: '10px 12px', background: 'var(--surface2)', borderRadius: 8, borderLeft: `3px solid ${domColors[event.domain]}` }}>
+              <div key={`${event.domain}-${i}`} style={{ display: 'flex', gap: 12, padding: '10px 12px', background: 'var(--surface2)', borderRadius: 8, borderLeft: `3px solid ${domColors[event.domain]}` }}>
                 <div style={{ fontSize: 18, minWidth: 24 }}>{domIcons[event.domain]}</div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 2 }}>{event.label}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 2 }}>
+                    {event.label} <span style={{ fontSize: 10, color: event.evidenceTag === 'I' ? '#c4b5fd' : '#4ade80' }}>[{event.evidenceTag || 'O'}]</span>
+                  </div>
                   <div style={{ fontSize: 11, color: 'var(--muted)', whiteSpace: 'pre-line' }}>{event.detail}</div>
                   <div style={{ fontSize: 10, color: 'var(--muted)', marginTop: 4 }}>Confidence: {event.conf}%</div>
                 </div>
@@ -70,26 +72,31 @@ export default function IncidentDetailModal({ incident, onClose, onAlert }: Prop
           </div>
         </div>
 
-        {/* Narrative */}
         <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>Incident Narrative (IRE Analysis)</div>
-          <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 14, fontSize: 13, lineHeight: 1.7, color: 'var(--text)' }} dangerouslySetInnerHTML={{ __html: incident.narrative }} />
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>Constrained Incident Narrative</div>
+          <div
+            style={{ background: 'var(--surface2)', borderRadius: 8, padding: 14, fontSize: 13, lineHeight: 1.7, color: 'var(--text)' }}
+            dangerouslySetInnerHTML={{
+              __html: incident.narrative.replace(
+                /<div class="hbox">/g,
+                '<div style="background:rgba(26,127,232,0.07);border-left:2px solid var(--accent);padding:8px 12px;border-radius:0 6px 6px 0;margin:10px 0;font-size:12px;">'
+              ),
+            }}
+          />
         </div>
 
-        {/* Response Recommendations */}
         <div style={{ marginBottom: 20 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>Recommended Response</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {incident.response.map((action, i) => (
               <div key={i} style={{ display: 'flex', gap: 12, padding: '10px 12px', background: 'var(--surface2)', borderRadius: 8 }}>
-                <div style={{ fontSize: 16, minWidth: 24 }}>{i + 1}.</div>
+                <div style={{ fontSize: 14, minWidth: 22, fontWeight: 700 }}>{i + 1}.</div>
                 <div style={{ fontSize: 12, color: 'var(--text)' }}>{action}</div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Footer Actions */}
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={onAlert} style={{ flex: 1, background: 'var(--danger)', color: '#fff', border: 'none', borderRadius: 8, padding: '11px 0', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
             📤 Send Alert
